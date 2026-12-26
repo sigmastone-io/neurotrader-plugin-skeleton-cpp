@@ -48,7 +48,7 @@ else()
   include(FetchContent)
   FetchContent_Declare(
     neurotrader_sdk
-    URL https://github.com/sigmastone-io/neurotrader-sdk-cpp/archive/e51493e18714034aabe16d13f56e8195001aaf43.tar.gz)
+    URL https://github.com/sigmastone-io/neurotrader-sdk-cpp/archive/1c659eaf18249d5919fcd235939ef21a8e7ecc17.tar.gz)
   FetchContent_MakeAvailable(neurotrader_sdk)
 endif()
 
