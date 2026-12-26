@@ -1,0 +1,80 @@
+# SPDX-FileCopyrightText: 2026 Sigmastone OÜ
+# SPDX-License-Identifier: MIT-0
+
+name: CI
+
+# A push to this repository, and nothing else: a pull request from a fork starts no job.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Each job does what the README tells an author to do: it builds the plugin, then builds the tests
+# with AddressSanitizer and runs them.
+jobs:
+  linux:
+    # Ubuntu 22.04 has the oldest tools the SDK supports: CMake 3.22 and g++ 11.
+    runs-on: [ self-hosted, Linux, X64 ]
+    container: ubuntu:22.04
+    steps:
+    - name: Install the tools
+      run: |
+        apt-get update
+        DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+          ca-certificates cmake g++ make
+    - uses: actions/checkout@v7
+    - name: Build the plugin
+      run: |
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DNEUROTRADER_SDK_WARNINGS_AS_ERRORS=ON
+        cmake --build build
+        test -f build/neurotrader-plugin-skeleton.so
+    - name: Build and run the tests
+      run: |
+        cmake -S . -B build-tests -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPROJECT_TESTS=ON
+        cmake --build build-tests
+        ctest --test-dir build-tests --output-on-failure
+
+  windows:
+    runs-on: [ self-hosted, Windows, X64 ]
+    steps:
+    - uses: actions/checkout@v7
+    # A compiler of Visual Studio works in the environment its own script makes, which also has
+    # CMake, Ninja and the library of AddressSanitizer on the path.
+    - name: Build the plugin, then build and run the tests
+      shell: cmd
+      run: |
+        for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "VS=%%i"
+        call "%VS%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+        cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DNEUROTRADER_SDK_WARNINGS_AS_ERRORS=ON || exit /b 1
+        cmake --build build || exit /b 1
+        if not exist build\neurotrader-plugin-skeleton.dll exit /b 1
+        cmake -S . -B build-tests -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPROJECT_TESTS=ON || exit /b 1
+        cmake --build build-tests || exit /b 1
+        ctest --test-dir build-tests --output-on-failure || exit /b 1
+
+  macos:
+    runs-on: [ self-hosted, macOS, ARM64 ]
+    steps:
+    - uses: actions/checkout@v7
+    # The machine has Apple's Command Line Tools and no CMake, so the job brings its own and
+    # leaves nothing behind: the runner empties its temporary folder.
+    - name: Find CMake
+      run: |
+        clang++ --version
+        if ! command -v cmake > /dev/null; then
+          python3 -m venv "$RUNNER_TEMP/cmake"
+          "$RUNNER_TEMP/cmake/bin/pip" install --quiet "cmake==3.31.*"
+          echo "$RUNNER_TEMP/cmake/bin" >> "$GITHUB_PATH"
+        fi
+    - name: Build the plugin
+      run: |
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DNEUROTRADER_SDK_WARNINGS_AS_ERRORS=ON
+        cmake --build build
+        test -f build/neurotrader-plugin-skeleton.dylib
+    - name: Build and run the tests
+      run: |
+        cmake -S . -B build-tests -DCMAKE_BUILD_TYPE=RelWithDebInfo -DPROJECT_TESTS=ON
+        cmake --build build-tests
+        ctest --test-dir build-tests --output-on-failure
