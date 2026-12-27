@@ -266,6 +266,28 @@ with two parameters that contradict each other, throw `nt::Refusal` with a messa
 user what to change. Neurotrader shows the message. It treats every other exception as a defect of
 the algorithm, reports it and ends the run.
 
+## Related repositories and help
+
+The skeleton is built with
+[neurotrader-sdk-cpp](https://github.com/sigmastone-io/neurotrader-sdk-cpp), the Neurotrader SDK
+for C++. The README of the SDK is the reference for everything that the example uses, and it also
+describes the second form of an algorithm, a program of its own that Neurotrader reaches over the
+network. For an algorithm in Rust, start from
+[neurotrader-plugin-skeleton](https://github.com/sigmastone-io/neurotrader-plugin-skeleton).
+
+The documentation of Neurotrader is at <https://docs.neurotrader.sigmastone.io>. Its guide
+[Plugin upload](https://docs.neurotrader.sigmastone.io/guides/plugin-upload/) describes the
+**Algorithms** page of the application, where a plugin is added, built and removed.
+
+If you find a defect in the skeleton, open an issue at
+<https://github.com/sigmastone-io/neurotrader-plugin-skeleton-cpp/issues>. A question about the
+application itself goes to support@sigmastone.io. Do not report a security problem in an issue,
+because an issue is public. [SECURITY.md](.github/SECURITY.md) describes how to report one in
+private. [CONTRIBUTING.md](.github/CONTRIBUTING.md) says how to propose a change. At present we
+take proposals as issues, and we do not yet merge pull requests from outside Sigmastone. These
+files and the [code of conduct](.github/CODE_OF_CONDUCT.md) are in the folder `.github`, which
+describes this repository and is not part of a plugin. Delete the folder in your copy.
+
 ## Licence
 
 The skeleton is licensed under the [MIT No Attribution License](LICENSE) (MIT-0). You may copy it,
