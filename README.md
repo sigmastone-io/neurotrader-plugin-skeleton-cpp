@@ -287,6 +287,27 @@ with two parameters that contradict each other, throw `nt::Refusal` with a messa
 user what to change. Neurotrader shows the message. It treats every other exception as a defect of
 the algorithm, reports it and ends the run.
 
+## SDK version
+
+The file `CMakeLists.txt` names one release of the SDK with two lines: the address of the archive
+of the release, and the checksum of that archive. CMake downloads the archive into the build
+folder, compares it with the checksum, and compiles the SDK together with your plugin. The skeleton
+names the release 0.1.0-beta.6.
+
+A release of the SDK has the version of the release of Neurotrader that it is made for, so the SDK
+0.1.0-beta.6 is for Neurotrader 0.1.0-beta.6. Neurotrader loads a plugin only if the plugin was
+built for the version of the plugin interface that Neurotrader itself uses, and this version can
+change from one release to the next. When you update Neurotrader, move your project to the release
+of the SDK with the same version. To do so, replace the lines `URL` and `URL_HASH` in
+`CMakeLists.txt` with the lines that the
+[page of that release](https://github.com/sigmastone-io/neurotrader-sdk-cpp/releases) states, and
+build the plugin again. If the compiler then reports errors in your code, the notes of the release
+say what changed in the SDK.
+
+You can also build with sources of the SDK that are on your computer, for example to try a change
+to the SDK. Pass `-DNEUROTRADER_SDK_DIR=` with the folder of those sources when you configure the
+build, and CMake downloads nothing for the SDK.
+
 ## Related repositories and help
 
 The skeleton is built with

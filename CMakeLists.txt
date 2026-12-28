@@ -36,8 +36,9 @@ if(PROJECT_TESTS)
 endif()
 
 # The SDK is compiled together with the plugin, by the same compiler and with the same settings,
-# so there is no binary of the SDK to match. CMake downloads the sources of one version, which
-# these lines name. To move to another version, change them.
+# so there is no binary of the SDK to match. CMake downloads the sources of one release and
+# compares them with the checksum. To move to another release, change both lines to the ones that
+# its page states: https://github.com/sigmastone-io/neurotrader-sdk-cpp/releases
 if(NEUROTRADER_SDK_DIR)
   add_subdirectory("${NEUROTRADER_SDK_DIR}" sdk)
 else()
@@ -48,7 +49,8 @@ else()
   include(FetchContent)
   FetchContent_Declare(
     neurotrader_sdk
-    URL https://github.com/sigmastone-io/neurotrader-sdk-cpp/archive/1c659eaf18249d5919fcd235939ef21a8e7ecc17.tar.gz)
+    URL https://github.com/sigmastone-io/neurotrader-sdk-cpp/releases/download/v0.1.0-beta.6/neurotrader-sdk-cpp-0.1.0-beta.6.tar.gz
+    URL_HASH SHA256=574631b0830830863da4e167a4f82439557bb4e3fe07046b81d2ad9a66a0de3f)
   FetchContent_MakeAvailable(neurotrader_sdk)
 endif()
 
