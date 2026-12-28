@@ -13,6 +13,14 @@ Algorithm** dialog of Neurotrader creates a project with these same files and gi
 your algorithm's name, so you need this repository only when you want to start outside the
 application.
 
+To copy the repository, open its page on GitHub, select **Code** and then **Download ZIP**, and
+unpack the archive into a folder of your own. If you use Git, you can clone the repository
+instead:
+
+```
+git clone https://github.com/sigmastone-io/neurotrader-plugin-skeleton-cpp my-plugin
+```
+
 This page describes the files of the project, the tools that a build needs, and the commands that
 build and test the plugin. It then explains how to add the plugin to Neurotrader and what the two
 plugin modes, isolated and integrated, mean for a plugin in C++. The last sections show how to
@@ -49,6 +57,14 @@ On Windows, Visual Studio does not put its compiler and its CMake on the path. R
 the next section in the window **Developer PowerShell for VS**, which Visual Studio adds to the
 Start menu, or open the folder in Visual Studio.
 
+On macOS, CMake is not part of the Command Line Tools. Install it with Homebrew, by the command
+`brew install cmake`, or download it from <https://cmake.org/download/>. The application from that
+page does not put the command `cmake` on the path. Its menu **Tools** has the entry **How to
+Install For Command Line Use**, which shows how to do that.
+
+A project that the **New Algorithm** dialog created does not need these steps. Neurotrader looks
+for the tools on your computer and offers to install the ones that are missing.
+
 ## Build and tests
 
 The following two commands build the plugin.
@@ -75,9 +91,9 @@ ctest --test-dir build-tests -C RelWithDebInfo --output-on-failure
 ```
 
 The tests use doctest, a test framework that is a single header. CMake downloads the header into
-the build folder and compares it with a checksum. A test needs no running Neurotrader and no market
-data. It states what the algorithm sees at a step and checks the orders that come back, as in this
-test of the example:
+the build folder and compares it with a checksum. The SDK and this header are the only downloads
+of a build. A test needs no running Neurotrader and no market data. It states what the algorithm
+sees at a step and checks the orders that come back, as in this test of the example:
 
 ```cpp
 TEST_CASE("it buys a crossing once, with what it commits of the cash") {
@@ -104,7 +120,8 @@ project and select the project type **C++**. Neurotrader then builds the project
 build commands above and loads the library. After a change to the code, you select **Build** in
 Neurotrader, and the new build replaces the old one. The build runs on the computer of the
 Neurotrader engine and under the account that the engine runs as, so the tools of the previous
-section must be installed for that account.
+section must be installed for that account. On Windows, the build needs no Developer PowerShell:
+Neurotrader finds the CMake of Visual Studio itself, and that CMake finds the compiler.
 
 **Import Algorithm** suits a finished build. You build the plugin yourself and select the library
 file in the dialog. Neurotrader checks the file, keeps a copy of it and loads it.
@@ -178,6 +195,10 @@ example, has no value during the first 19 candles.
 
 Finally, write the tests of your own rule in `tests/test_algorithm.cpp`, in the same way as the
 tests of the example.
+
+The example uses only a part of the SDK. The SDK also has orders that wait for a price, groups of
+orders in which a take profit and a stop loss are alternatives, schedules that follow the calendar,
+and orders with leverage. The README of the SDK describes each of them.
 
 ### Prices and quantities
 
@@ -265,6 +286,27 @@ threads at once.
 with two parameters that contradict each other, throw `nt::Refusal` with a message that tells the
 user what to change. Neurotrader shows the message. It treats every other exception as a defect of
 the algorithm, reports it and ends the run.
+
+## SDK version
+
+The file `CMakeLists.txt` names one release of the SDK with two lines: the address of the archive
+of the release, and the checksum of that archive. CMake downloads the archive into the build
+folder, compares it with the checksum, and compiles the SDK together with your plugin. The skeleton
+names the release 0.1.0-beta.6.
+
+A release of the SDK has the version of the release of Neurotrader that it is made for, so the SDK
+0.1.0-beta.6 is for Neurotrader 0.1.0-beta.6. Neurotrader loads a plugin only if the plugin was
+built for the version of the plugin interface that Neurotrader itself uses, and this version can
+change from one release to the next. When you update Neurotrader, move your project to the release
+of the SDK with the same version. To do so, replace the lines `URL` and `URL_HASH` in
+`CMakeLists.txt` with the lines that the
+[page of that release](https://github.com/sigmastone-io/neurotrader-sdk-cpp/releases) states, and
+build the plugin again. If the compiler then reports errors in your code, the notes of the release
+say what changed in the SDK.
+
+You can also build with sources of the SDK that are on your computer, for example to try a change
+to the SDK. Pass `-DNEUROTRADER_SDK_DIR=` with the folder of those sources when you configure the
+build, and CMake downloads nothing for the SDK.
 
 ## Related repositories and help
 
